@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketplace Admin Portal</title>
+<style>
+  :root { --bg:#f4f6fa; --card:#fff; --ink:#1d2433; --muted:#6b7385; --line:#e2e6ee; --brand:#1f3a5f; --ok:#1e8e3e; --warn:#b26a00; --bad:#c0392b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, Segoe UI, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--brand); color:#fff; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  header h1 { margin:0; font-size:20px; }
+  header a { color:#cfe0ff; font-size:13px; margin-right:14px; }
+  main { max-width:1200px; margin:0 auto; padding:20px 16px 40px; }
+  .hidden { display:none !important; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  #login { max-width:380px; margin:60px auto; }
+  #login h2 { margin-top:0; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  input, select { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:6px; font-size:14px; }
+  button { cursor:pointer; border:0; border-radius:6px; padding:7px 12px; font-size:13px; background:var(--brand); color:#fff; }
+  button.ghost { background:transparent; border:1px solid #ffffff66; }
+  button.ok { background:var(--ok); } button.warn { background:var(--warn); } button.bad { background:var(--bad); }
+  button:disabled { opacity:.5; cursor:default; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:16px; }
+  .stat b { display:block; font-size:26px; } .stat span { color:var(--muted); font-size:13px; }
+  nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
+  nav button { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  nav button.active { background:var(--brand); color:#fff; border-color:var(--brand); }
+  nav select { width:auto; margin-left:auto; }
+  .tablewrap { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+  td.actions { white-space:nowrap; } td.actions button { margin-right:6px; }
+  .badge { display:inline-block; padding:2px 9px; border-radius:99px; font-size:12px; background:#e8ecf4; }
+  .badge.approved, .badge.delivered, .badge.confirmed { background:#dff3e4; color:var(--ok); }
+  .badge.pending { background:#fff0d6; color:var(--warn); }
+  .badge.suspended, .badge.cancelled { background:#fbe0dd; color:var(--bad); }
+  #msg { margin:0 0 12px; padding:10px 12px; border-radius:6px; font-size:14px; }
+  #msg.error { background:#fbe0dd; color:var(--bad); } #msg.info { background:#dff3e4; color:var(--ok); }
+  .muted { color:var(--muted); } .mono { font-family:Consolas, monospace; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Marketplace Admin Portal</h1>
+  <div>
+    <a href="http://localhost:8761" target="_blank" rel="noopener">Service registry</a>
+    <a href="/gateway/status" target="_blank" rel="noopener">Load balancer</a>
+    <span id="who" class="muted"></span>
+    <button id="logout" class="ghost hidden">Log out</button>
+  </div>
+</header>
+<main>
+  <section id="login" class="card">
+    <h2>Admin sign in</h2>
+    <form id="loginForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" value="admin@marketplace.com" required autocomplete="username">
+      <label for="password">Password</label>
+      <input id="password" type="password" required autocomplete="current-password">
+      <p id="loginErr" class="muted" style="color:var(--bad);min-height:18px"></p>
+      <button type="submit" style="width:100%">Sign in</button>
+    </form>
+  </section>
+
+  <section id="app" class="hidden">
+    <div id="msg" class="hidden"></div>
+    <div class="stats" id="stats"></div>
+    <nav id="tabs">
+      <button data-tab="vendors" class="active">Vendors</button>
+      <button data-tab="products">Products</button>
+      <button data-tab="orders">Orders</button>
+      <button data-tab="users">Users</button>
+      <select id="filter" class="hidden" aria-label="Filter by status"></select>
+    </nav>
+    <div class="card tablewrap" id="content"></div>
+  </section>
+</main>
+<script src="/admin/admin.js"></script>
+</body>
+</html>
