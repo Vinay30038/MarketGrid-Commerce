@@ -1,0 +1,129 @@
+### =====================================================================
+### PS010 - Marketplace API demo for VS Code  (extension: "REST Client" by Huachao Mao)
+### 1) run `npm start` in a terminal   2) click "Send Request" above each ### block, IN ORDER
+### =====================================================================
+@host = http://localhost:3000
+
+### ---------- 1. LOGIN AS ADMIN (seeded account) ----------
+# @name adminLogin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@marketplace.com", "password": "Admin@12345" }
+
+###
+@adminToken = {{adminLogin.response.body.accessToken}}
+
+### ---------- 2. REGISTER A VENDOR (creates a tenant) ----------
+# @name vendorReg
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "name": "Demo Vendor", "email": "vendor1@demo.com", "password": "Passw0rd!", "role": "vendor" }
+
+###
+@vendorToken = {{vendorReg.response.body.accessToken}}
+@vendorRefresh = {{vendorReg.response.body.refreshToken}}
+@tenantId = {{vendorReg.response.body.user.tenantId}}
+
+### ---------- 3. VENDOR CREATES STORE PROFILE (status = pending) ----------
+POST {{host}}/api/vendors
+Authorization: Bearer {{vendorToken}}
+Content-Type: application/json
+
+{ "storeName": "Demo Gadget Store", "description": "Phones and accessories", "contactEmail": "store@demo.com" }
+
+### ---------- 4. TRY TO ADD A PRODUCT BEFORE APPROVAL -> 403 ----------
+POST {{host}}/api/products
+Authorization: Bearer {{vendorToken}}
+Content-Type: application/json
+
+{ "name": "Wireless Mouse", "price": 19.99, "stock": 50 }
+
+### ---------- 5. ADMIN APPROVES THE VENDOR ----------
+PATCH {{host}}/api/vendors/{{tenantId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "status": "approved" }
+
+### ---------- 6. CRUD: CREATE PRODUCT ----------
+# @name product
+POST {{host}}/api/products
+Authorization: Bearer {{vendorToken}}
+Content-Type: application/json
+
+{ "name": "Wireless Mouse", "description": "Ergonomic 2.4GHz", "category": "electronics", "price": 19.99, "stock": 50 }
+
+###
+@productId = {{product.response.body.id}}
+
+### ---------- 7. CRUD: READ (list) - send this 6 times and watch the X-Served-By header alternate: LOAD BALANCING ----------
+GET {{host}}/api/products?page=1&limit=10
+
+### ---------- 8. CRUD: READ (one) ----------
+GET {{host}}/api/products/{{productId}}
+
+### ---------- 9. CRUD: UPDATE ----------
+PUT {{host}}/api/products/{{productId}}
+Authorization: Bearer {{vendorToken}}
+Content-Type: application/json
+
+{ "price": 24.5, "stock": 40 }
+
+### ---------- 10. CRUD: DELETE (uncomment to run) ----------
+# DELETE {{host}}/api/products/{{productId}}
+# Authorization: Bearer {{vendorToken}}
+
+### ---------- 11. LOAD BALANCER STATUS (which instances are healthy, how many requests each served) ----------
+GET {{host}}/gateway/status
+
+### ---------- 12. REGISTER A CUSTOMER ----------
+# @name custReg
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "name": "Demo Customer", "email": "cust1@demo.com", "password": "Passw0rd!", "role": "customer" }
+
+###
+@custToken = {{custReg.response.body.accessToken}}
+
+### ---------- 13. CUSTOMER PLACES AN ORDER (order-service -> product-service, stock reserved) ----------
+# @name order
+POST {{host}}/api/orders
+Authorization: Bearer {{custToken}}
+Content-Type: application/json
+
+{ "items": [ { "productId": "{{productId}}", "quantity": 2 } ] }
+
+###
+@orderId = {{order.response.body.id}}
+
+### ---------- 14. VENDOR SEES THE ORDER (only their own items) ----------
+GET {{host}}/api/orders
+Authorization: Bearer {{vendorToken}}
+
+### ---------- 15. VENDOR CONFIRMS THE ORDER ----------
+PATCH {{host}}/api/orders/{{orderId}}/status
+Authorization: Bearer {{vendorToken}}
+Content-Type: application/json
+
+{ "status": "confirmed" }
+
+### ---------- 16. SECURITY DEMOS ----------
+### 16a. no token -> 401
+GET {{host}}/api/auth/me
+
+### 16b. customer calling an admin endpoint -> 403
+GET {{host}}/api/auth/users
+Authorization: Bearer {{custToken}}
+
+### 16c. admin lists users -> 200
+GET {{host}}/api/auth/users
+Authorization: Bearer {{adminToken}}
+
+### 16d. refresh-token rotation (use it once -> 200, run it again -> 401 reuse detected)
+POST {{host}}/api/auth/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{vendorRefresh}}" }

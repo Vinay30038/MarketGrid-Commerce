@@ -1,0 +1,23 @@
+{
+  "name": "marketplace-ps010",
+  "version": "1.0.0",
+  "description": "PS010 - Multi-Tenant E-Commerce Marketplace & Vendor Management System (microservices, JWT, CRUD, load balancing)",
+  "main": "scripts/start-all.js",
+  "scripts": {
+    "start": "node scripts/start-all.js",
+    "test": "node --test tests/e2e.test.js",
+    "demo": "node scripts/demo.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.6",
+    "express": "^4.22.3",
+    "express-rate-limit": "^7.5.1",
+    "helmet": "^7.2.0",
+    "jsonwebtoken": "^9.0.3"
+  }
+}
