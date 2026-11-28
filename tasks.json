@@ -1,9 +1,0 @@
-{
-  "version": "2.0.0",
-  "tasks": [
-    { "label": "Install dependencies", "type": "npm", "script": "install", "problemMatcher": [] },
-    { "label": "Start marketplace", "type": "npm", "script": "start", "isBackground": true, "problemMatcher": [] },
-    { "label": "Run tests", "type": "npm", "script": "test", "group": "test", "problemMatcher": [] },
-    { "label": "Load-balancing demo", "type": "npm", "script": "demo", "problemMatcher": [] }
-  ]
-}
