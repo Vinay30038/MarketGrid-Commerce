@@ -1,0 +1,34 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run whole system (all 6 processes)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/start-all.js",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "Debug: auth-service only",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/auth-service/index.js",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Debug: product-service only",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/product-service/index.js",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Run tests",
+      "type": "node",
+      "request": "launch",
+      "runtimeArgs": ["--test", "tests/e2e.test.js"],
+      "console": "integratedTerminal"
+    }
+  ]
+}
